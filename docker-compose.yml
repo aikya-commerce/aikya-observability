@@ -1,3 +1,42 @@
-# AIKYA observability stack
-# Component services and health checks will be added in the next implementation step.
-# Keep credentials in an untracked .env file; never commit secrets.
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: aikya-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - aikya-observability
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: aikya-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    networks:
+      - aikya-observability
+
+networks:
+  aikya-observability:
+    name: aikya-observability
+
+volumes:
+  prometheus_data:
+  grafana_data:
