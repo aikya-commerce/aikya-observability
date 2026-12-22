@@ -2,6 +2,7 @@ services:
   prometheus:
     image: prom/prometheus:v3.5.0
     container_name: aikya-prometheus
+    hostname: prometheus
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
