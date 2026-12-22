@@ -1,0 +1,3 @@
+# AIKYA observability stack
+# Component services and health checks will be added in the next implementation step.
+# Keep credentials in an untracked .env file; never commit secrets.
